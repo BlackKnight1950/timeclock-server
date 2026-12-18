@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0f1e">
+<title>Staff Time Clock</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a0f1e;--card:#1a2535;--teal:#00d4aa;--tg:rgba(0,212,170,.12);--tb:rgba(0,212,170,.28);--red:#ff4d6d;--rb:rgba(255,77,109,.28);--amber:#e8b84a;--white:#eef2f7;--gray:#7a8fa6;--bdr:rgba(255,255,255,.07)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100dvh;display:flex;justify-content:center;background-image:linear-gradient(rgba(0,212,170,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,.025) 1px,transparent 1px);background-size:48px 48px}
+.app{width:100%;max-width:460px;display:flex;flex-direction:column;padding-bottom:56px}
+.hdr{padding:52px 28px 22px;position:sticky;top:0;z-index:20;background:rgba(10,15,30,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr)}
+.hdr-eye{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 7px var(--teal);animation:pulse 2.5s ease-in-out infinite}
+.hdr-eye span{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+.hdr-title{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.hdr-title em{font-style:normal;color:var(--teal)}
+.clk{margin:24px 28px 0;padding:18px 22px;background:var(--card);border:1px solid var(--bdr);border-radius:14px;display:flex;align-items:center;justify-content:space-between}
+.clk-time{font-family:'DM Mono',monospace;font-size:32px;font-weight:500}
+.clk-time .s{color:var(--teal)}
+.clk-r{text-align:right}
+.clk-day{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--teal)}
+.clk-date{font-size:12px;color:var(--gray);margin-top:3px}
+.sl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gray);margin-bottom:14px}
+.form{padding:26px 28px 0}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-bottom:8px}
+.fld label .req{color:var(--teal)}
+.fld input{width:100%;background:var(--card);border:1.5px solid var(--bdr);border-radius:13px;padding:17px 20px;font-family:'DM Sans',sans-serif;font-size:17px;color:var(--white);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.fld input::placeholder{color:rgba(122,143,166,.45)}
+.fld input:focus{border-color:var(--tb);box-shadow:0 0 0 4px var(--tg)}
+.fld input.v{border-color:rgba(0,212,170,.22)}
+.fld select{width:100%;background:var(--card);border:1.5px solid var(--bdr);border-radius:13px;padding:17px 46px 17px 20px;font-family:'DM Sans',sans-serif;font-size:17px;color:var(--white);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a8fa6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;text-overflow:ellipsis}
+.fld select:invalid{color:rgba(122,143,166,.6)}
+.fld select option{background:#1a2535;color:#eef2f7}
+.fld select:focus{border-color:var(--tb);box-shadow:0 0 0 4px var(--tg)}
+.fld select.v{border-color:rgba(0,212,170,.22)}
+.fld select:disabled{opacity:.65}
+.fld.bad select{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,77,109,.10)}
+.fld .err{display:none;font-size:12.5px;color:var(--red);margin-top:7px;line-height:1.4}
+.fld.bad .err{display:block}
+.fld.hide{display:none}
+.fld.bad input{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,77,109,.10)}
+.badge{margin:4px 28px 0;padding:15px 18px;background:var(--tg);border:1px solid var(--tb);border-radius:13px;display:flex;align-items:center;gap:13px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.badge.show{opacity:1;transform:translateY(0)}
+.badge-av{width:40px;height:40px;border-radius:50%;background:rgba(0,212,170,.18);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--teal);flex-shrink:0}
+.badge-name{font-size:17px;font-weight:700}
+.badge-sub{font-size:12px;color:var(--gray);margin-top:2px}
+.stat{padding:20px 28px 0}
+.stat-card{padding:15px 20px;background:var(--card);border:1px solid var(--bdr);border-radius:13px;display:flex;align-items:center;gap:12px;min-height:54px}
+.pip{width:9px;height:9px;border-radius:50%;background:var(--gray);flex-shrink:0;transition:background .3s,box-shadow .3s}
+.pip.on{background:var(--teal);box-shadow:0 0 10px var(--teal);animation:pulse 2s ease-in-out infinite}
+.pip.chk{background:var(--amber);animation:pulse 1s ease-in-out infinite}
+.pip.bad{background:var(--red)}
+.stat-txt{font-size:13.5px;color:var(--gray);flex:1}
+.stat-txt strong{color:var(--white)}
+.where{display:block;margin-top:3px;font-size:12.5px;color:var(--gray)}
+.stat-since{font-family:'DM Mono',monospace;font-size:12px;color:var(--teal);flex-shrink:0;text-align:right}
+.note{margin-top:10px;font-size:12.5px;color:var(--amber);line-height:1.5}
+.retry{background:none;border:1px solid var(--tb);color:var(--teal);border-radius:8px;padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0}
+.acts{padding:22px 28px 0;display:flex;flex-direction:column;gap:13px}
+.btn{width:100%;padding:20px 24px;border-radius:14px;border:none;font-family:'DM Sans',sans-serif;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:11px;-webkit-appearance:none}
+.btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+.btn:not(:disabled):active{transform:scale(.97)}
+.btn-in{background:var(--teal);color:var(--navy);box-shadow:0 4px 28px rgba(0,212,170,.3)}
+.row{display:flex;gap:13px}
+.row .btn{padding:18px 10px;font-size:15.5px}
+.btn-ls{background:rgba(232,184,74,.12);color:var(--amber);border:1.5px solid rgba(232,184,74,.4)}
+.btn-le{background:var(--tg);color:var(--teal);border:1.5px solid var(--tb)}
+.btn-ls .spin,.btn-le .spin{border-color:rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.85)}
+.btn-out{background:var(--red);color:#fff;box-shadow:0 4px 28px rgba(255,77,109,.25)}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(0,0,0,.15);border-top-color:rgba(0,0,0,.6);animation:spin .65s linear infinite;display:none}
+.btn-out .spin{border-color:rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.85)}
+.btn.ld .spin{display:block}
+.btn.ld .bl,.btn.ld svg{display:none}
+.divider{height:1px;background:var(--bdr);margin:26px 28px 0}
+.log{padding:26px 28px 0}
+.li{padding:13px 16px;background:var(--card);border:1px solid var(--bdr);border-radius:11px;display:flex;align-items:center;gap:11px;margin-bottom:9px;animation:si .25s ease}
+.lb{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:5px;flex-shrink:0}
+.lb.in{background:rgba(0,212,170,.12);color:var(--teal);border:1px solid var(--tb)}
+.lb.ls{background:rgba(232,184,74,.12);color:var(--amber);border:1px solid rgba(232,184,74,.35)}
+.lb.le{background:rgba(0,212,170,.12);color:var(--teal);border:1px solid var(--tb)}
+.lb.out{background:rgba(255,77,109,.12);color:var(--red);border:1px solid var(--rb)}
+.ln{font-size:13px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt{font-family:'DM Mono',monospace;font-size:11px;color:var(--gray);flex-shrink:0}
+.empty{font-size:13px;color:var(--gray);text-align:center;padding:22px;font-style:italic}
+.footer{margin-top:28px;text-align:center;font-family:'DM Mono',monospace;font-size:10px;color:rgba(122,143,166,.28);letter-spacing:.1em}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--card);border-radius:14px;padding:15px 22px;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:500;color:var(--white);z-index:999;max-width:calc(100vw - 40px);box-shadow:0 12px 48px rgba(0,0,0,.55);transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.success{border:1px solid var(--tb)}
+#toast.error{border:1px solid var(--rb)}
+#toast.info{border:1px solid rgba(122,143,166,.3)}
+.tp{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+#toast.success .tp{background:var(--teal)}
+#toast.error .tp{background:var(--red)}
+#toast.info .tp{background:var(--gray)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes si{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-eye"><div class="dot"></div><span>PMOE Management System</span></div>
+    <div class="hdr-title">Time <em>Clock</em></div>
+  </div>
+  <div class="clk">
+    <div class="clk-time"><span id="hm">--:--</span><span class="s" id="sc">:--</span></div>
+    <div class="clk-r"><div class="clk-day" id="dn">---</div><div class="clk-date" id="ds">---</div></div>
+  </div>
+  <div class="form">
+    <div class="sl">Staff Identification</div>
+    <div class="fld" id="f-ln">
+      <label for="ln">Last Name <span class="req">*</span></label>
+      <input type="text" id="ln" placeholder="Enter last name" autocomplete="family-name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="50" required aria-required="true">
+      <div class="err" id="e-ln"></div>
+    </div>
+    <div class="fld" id="f-fn">
+      <label for="fn">First Name <span class="req">*</span></label>
+      <input type="text" id="fn" placeholder="Enter first name" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="50" required aria-required="true">
+      <div class="err" id="e-fn"></div>
+    </div>
+    <div class="sl" style="margin-top:22px">Work Location</div>
+    <div class="fld" id="f-loc">
+      <label for="loc">Where are you working? <span class="req">*</span></label>
+      <select id="loc" required aria-required="true">
+        <option value="">Select location…</option>
+        <option>Stroger Hospital</option>
+        <option>Provident Hospital</option>
+        <option>ACHN (Center/Clinic)</option>
+        <option>CountryCare</option>
+        <option>CCDPH</option>
+        <option>Cermak</option>
+        <option>JTDC</option>
+      </select>
+      <div class="err" id="e-loc"></div>
+    </div>
+    <div class="fld hide" id="f-site">
+      <label for="site">ACHN Center/Clinic <span class="req">*</span></label>
+      <select id="site" required aria-required="true">
+        <option value="">Select center/clinic…</option>
+        <option>Arlington Heights</option>
+        <option>Austin</option>
+        <option>Belmont Cragin</option>
+        <option>Bronzeville</option>
+        <option>Blue Island</option>
+        <option>CORE</option>
+        <option>Cottage Grove</option>
+        <option>Englewood</option>
+        <option>Morton East</option>
+        <option>North Riverside</option>
+        <option>Prieto</option>
+        <option>Professional Building</option>
+        <option>Robbins</option>
+        <option>Sengstacke</option>
+        <option>Stroger Campus</option>
+      </select>
+      <div class="err" id="e-site"></div>
+    </div>
+  </div>
+  <div class="badge" id="badge">
+    <div class="badge-av" id="av">--</div>
+    <div><div class="badge-name" id="bn"></div><div class="badge-sub" id="bs">Ready to clock in</div></div>
+  </div>
+  <div class="stat">
+    <div class="sl">Current Status</div>
+    <div class="stat-card">
+      <div class="pip" id="pip"></div>
+      <div class="stat-txt" id="st">Enter your name to begin</div>
+      <div class="stat-since" id="ss"></div>
+    </div>
+    <div class="note" id="note" hidden></div>
+  </div>
+  <div class="acts">
+    <button class="btn btn-in" id="bi" disabled onclick="go('in')">
+      <div class="spin"></div>
+      <svg class="bl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      <span class="bl">Clock In</span>
+    </button>
+    <div class="row">
+      <button class="btn btn-ls" id="bls" disabled onclick="go('ls')">
+        <div class="spin"></div>
+        <span class="bl">Start Lunch</span>
+      </button>
+      <button class="btn btn-le" id="ble" disabled onclick="go('le')">
+        <div class="spin"></div>
+        <span class="bl">End Lunch</span>
+      </button>
+    </div>
+    <button class="btn btn-out" id="bo" disabled onclick="go('out')">
+      <div class="spin"></div>
+      <svg class="bl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="bl">Clock Out</span>
+    </button>
+  </div>
+  <div class="divider"></div>
+  <div class="log">
+    <div class="sl">Session Log</div>
+    <div id="ll"><div class="empty">No entries this session</div></div>
+  </div>
+  <div class="footer">TIME TRACKER · POWERED BY PMOE</div>
+</div>
+<div id="toast"><div class="tp"></div><span id="tm"></span></div>
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const fmtDT  = d => `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const fmtISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDisp = d => { const h=d.getHours(), m=d.getMinutes(), a=h>=12?'PM':'AM'; return `${h%12||12}:${pad(m)} ${a}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// "3/2/2026 20:38:46" -> "8:38 PM" (today) or "3/2 8:38 PM" (another day)
+function fmtSince(str){
+  const m = String(str||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})/);
+  if(!m) return String(str||'');
+  const [, mo, d, y, h, mi] = m.map(Number);
+  const t = new Date(y, mo-1, d, h, mi);
+  const now = new Date();
+  const same = t.getFullYear()===now.getFullYear() && t.getMonth()===now.getMonth() && t.getDate()===now.getDate();
+  return (same ? '' : `${mo}/${d} `) + fmtDisp(t);
+}
+
+// ── Names: required; first letter of each name capitalised, rest lowercase ──
+// (same rules as the server: letters, spaces, hyphens, apostrophes; 2+ characters)
+const NAME_RE = /^\p{L}([\p{L}\p{M}'\- ]*\p{L})?$/u;
+function properCase(s){
+  return String(s ?? '').normalize('NFC').replace(/[\u2019\u2018]/g, "'").trim().replace(/\s+/g,' ')
+    .toLowerCase().replace(/(^|[\s'\-])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase());
+}
+function checkName(raw, label){
+  const v = properCase(raw);
+  if(!v) return {v, err: `${label} is required.`};
+  if(v.length < 2 || v.length > 50 || !NAME_RE.test(v))
+    return {v, err: `${label}: letters, spaces, hyphens and apostrophes only (at least 2 characters).`};
+  return {v, err: ''};
+}
+const names = () => { const l = checkName($('ln').value, 'Last name'), f = checkName($('fn').value, 'First name'); return {l, f, ok: !l.err && !f.err}; };
+const ACHN = 'ACHN (Center/Clinic)';
+// Location is required; ACHN also needs a center/clinic.
+function place(){
+  const loc = $('loc').value, site = $('site').value;
+  let locErr = '', siteErr = '';
+  if(!loc) locErr = 'Please select where you are working.';
+  else if(loc === ACHN && !site) siteErr = 'Please select the ACHN center/clinic.';
+  return {loc, site: loc === ACHN ? site : '', locErr, siteErr, ok: !locErr && !siteErr};
+}
+function showErr(which, msg){ $('f-'+which).classList.toggle('bad', !!msg); $('e-'+which).textContent = msg || ''; }
+
+// ── Live clock ──
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function tick(){
+  const n = new Date();
+  $('hm').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  $('sc').textContent = `:${pad(n.getSeconds())}`;
+  $('dn').textContent = DAYS[n.getDay()];
+  $('ds').textContent = `${MON[n.getMonth()]} ${n.getDate()}, ${n.getFullYear()}`;
+}
+tick(); setInterval(tick, 1000);
+
+// ── State. "in/out/stale" always comes from Smartsheet (via the server), never from this page ──
+// kind: idle | checking | in | lunch | out | stale | error
+let st = {kind:'idle'}, busy = false, seq = 0, timer = null, logs = [];
+
+function render(){
+  const n = names();
+  $('ln').classList.toggle('v', !n.l.err);
+  $('fn').classList.toggle('v', !n.f.err);
+  const k = n.ok ? st.kind : 'idle';
+  const full = n.ok ? `${n.f.v} ${n.l.v}` : '';
+
+  $('badge').classList.toggle('show', n.ok);
+  if(n.ok){
+    $('av').textContent = (n.f.v[0] + n.l.v[0]).toUpperCase();
+    $('bn').textContent = full;
+    $('bs').textContent = k==='in' ? 'Currently clocked in' : k==='lunch' ? 'On lunch' : k==='checking' ? 'Checking status\u2026' : k==='error' ? 'Status unavailable' : 'Ready to clock in';
+  }
+
+  // While on shift the location comes from Smartsheet and is locked; otherwise the person picks it.
+  const onShift = k==='in' || k==='lunch';
+  if(onShift){
+    if(st.location){ $('loc').value = st.location; $('site').value = st.site || ''; }
+  }
+  const shownLoc = $('loc').value;
+  $('f-site').classList.toggle('hide', shownLoc !== ACHN);
+  $('loc').disabled = onShift; $('site').disabled = onShift;
+  $('loc').classList.toggle('v', !!shownLoc); $('site').classList.toggle('v', !!$('site').value);
+  const where = onShift && st.location ? `<span class="where">at ${esc(st.location)}${st.site ? ' \u2014 ' + esc(st.site) : ''}</span>` : '';
+
+  let pip = 'pip', txt, since = '', note = '';
+  if(k==='idle'){ txt = 'Enter your first and last name to begin'; }
+  else if(k==='checking'){
+    pip += ' chk';
+    txt = 'Checking your status\u2026';
+    if(st.slow) note = 'The first check after a quiet period can take up to 30 seconds. Please wait.';
+  }
+  else if(k==='in'){
+    pip += ' on'; txt = `<strong>${esc(full)}</strong> is clocked IN` + where;
+    since = st.since ? 'since ' + fmtSince(st.since) : '';
+    if(st.lunchTaken) note = 'Lunch already recorded for this shift.';
+  }
+  else if(k==='lunch'){
+    pip += ' chk'; txt = `<strong>${esc(full)}</strong> is on LUNCH` + where;
+    since = st.lunchSince ? 'since ' + fmtSince(st.lunchSince) : '';
+    note = 'Click End Lunch when you are back. You can\u2019t clock out while on lunch.';
+  }
+  else if(k==='out'){ txt = `<strong>${esc(full)}</strong> \u2014 not clocked in`; }
+  else if(k==='stale'){
+    txt = `<strong>${esc(full)}</strong> \u2014 not clocked in`;
+    note = `Your last clock-in (${fmtSince(st.since)}) was never clocked out. Please ask your supervisor to correct it. You can clock in now.`;
+  }
+  else { pip += ' bad'; txt = esc(st.msg || 'Could not check your status.'); }
+
+  $('pip').className = pip;
+  $('st').innerHTML = txt + (k==='error' ? ' <button class="retry" onclick="lookup()">Retry</button>' : '');
+  $('ss').textContent = since;
+  $('note').hidden = !note;
+  $('note').textContent = note;
+
+  $('bi').disabled  = busy || !(n.ok && (k==='out' || k==='stale'));
+  $('bls').disabled = busy || !(n.ok && k==='in' && !st.lunchTaken);
+  $('ble').disabled = busy || !(n.ok && k==='lunch');
+  $('bo').disabled  = busy || !(n.ok && k==='in');
+}
+
+const friendly = e => (e instanceof TypeError) ? 'Can\u2019t reach the server. Check your connection and try again.' : e.message;
+
+async function lookup(){
+  clearTimeout(timer);
+  const n = names();
+  if(!n.ok || busy) return;
+  const my = ++seq;
+  st = {kind:'checking'}; render();
+  const slow = setTimeout(() => { if(my===seq && st.kind==='checking'){ st.slow = true; render(); } }, 4000);
+  try{
+    const q = new URLSearchParams({firstName:n.f.v, lastName:n.l.v, now:fmtDT(new Date())});
+    const r = await fetch('/api/status?' + q);
+    const d = await r.json();
+    if(my !== seq) return;
+    if(!d.success) throw new Error(d.error || 'Server error');
+    st = {kind:d.state, since:d.since || '', location:d.location || '', site:d.site || '', lunchSince:d.lunchSince || '', lunchTaken:!!d.lunchTaken};
+  }catch(e){
+    if(my !== seq) return;
+    st = {kind:'error', msg:friendly(e)};
+  }finally{ clearTimeout(slow); }
+  render();
+}
+
+function onInput(which){
+  seq++; clearTimeout(timer);
+  const n = names();
+  if(!n[which].err) showErr(which === 'l' ? 'ln' : 'fn', '');
+  st = {kind:'idle'};
+  if(n.ok){ st = {kind:'checking'}; timer = setTimeout(lookup, 900); }
+  render();
+}
+function onBlur(which){
+  const el = $(which === 'l' ? 'ln' : 'fn');
+  if(el.value.trim()) el.value = properCase(el.value);
+  const n = names();
+  showErr(which === 'l' ? 'ln' : 'fn', n[which].err);
+  if(n.ok && !['in','lunch','out','stale'].includes(st.kind)) lookup();
+  render();
+}
+['ln','fn'].forEach(id => {
+  const w = id === 'ln' ? 'l' : 'f';
+  $(id).addEventListener('input',  () => onInput(w));
+  $(id).addEventListener('change', () => onInput(w));
+  $(id).addEventListener('blur',   () => onBlur(w));
+});
+
+const ACTIONS = {
+  in:  {btn:'bi',  url:'/api/clockin',   label:'Clocked IN',    tag:'IN'},
+  ls:  {btn:'bls', url:'/api/lunchstart',label:'Lunch started', tag:'LUNCH'},
+  le:  {btn:'ble', url:'/api/lunchend',  label:'Back from lunch',tag:'BACK'},
+  out: {btn:'bo',  url:'/api/clockout',  label:'Clocked OUT',   tag:'OUT'},
+};
+
+async function go(type){
+  if(busy) return;
+  const n = names();
+  showErr('ln', n.l.err); showErr('fn', n.f.err);
+  if(!n.ok){ toast('Please enter your first and last name.', 'error'); return; }
+  let p = null;
+  if(type === 'in'){
+    p = place();
+    showErr('loc', p.locErr); showErr('site', p.siteErr);
+    if(!p.ok){ toast(p.locErr || p.siteErr, 'error'); return; }
+  }
+  $('ln').value = n.l.v; $('fn').value = n.f.v;
+  const f = n.f.v, l = n.l.v, now = new Date(), A = ACTIONS[type];
+  const btn = $(A.btn);
+  busy = true; seq++; clearTimeout(timer);
+  btn.classList.add('ld'); render();
+  toast('Saving to Smartsheet\u2026', 'info');
+  let resync = false;
+  try{
+    const body = {firstName:f, lastName:l};
+    if(type === 'in'){ body.clockIn = fmtDT(now); body.date = fmtISO(now); body.location = p.loc; body.achnSite = p.site; }
+    else if(type === 'out'){ body.clockOut = fmtDT(now); }
+    else { body.time = fmtDT(now); }
+    const r = await fetch(A.url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const d = await r.json().catch(() => ({}));
+    if(r.status === 409 && d.code === 'already_clocked_in'){
+      toast(`Already clocked in since ${fmtSince(d.since)}.`, 'info');
+      resync = true;
+    }else if(!r.ok || !d.success){
+      resync = true;
+      throw new Error(d.error || 'Server error');
+    }else{
+      const where = type === 'in' ? ` \u2014 ${p.loc}${p.site ? ', ' + p.site : ''}` : '';
+      if(type === 'in')       st = {kind:'in', since:fmtDT(now), location:p.loc, site:p.site, lunchTaken:false};
+      else if(type === 'ls')  st = {...st, kind:'lunch', lunchSince:fmtDT(now)};
+      else if(type === 'le')  st = {...st, kind:'in', lunchTaken:true};
+      else { st = {kind:'out'}; $('loc').value = ''; $('site').value = ''; }
+      addLog(f, l, type, now);
+      toast(`\u2713 ${A.label} at ${fmtDisp(now)}${where}`, 'success');
+    }
+  }catch(e){
+    resync = true;
+    toast('Error \u2014 ' + friendly(e), 'error');
+  }
+  busy = false;
+  btn.classList.remove('ld');
+  if(resync){ st = {kind:'idle'}; render(); lookup(); } else render();
+}
+
+function addLog(f, l, t, d){
+  logs.unshift({f, l, t, ts: fmtDisp(d)});
+  $('ll').innerHTML = logs.slice(0, 12).map(e =>
+    `<div class="li"><span class="lb ${e.t}">${ACTIONS[e.t].tag}</span><span class="ln">${esc(e.f)} ${esc(e.l)}</span><span class="lt">${e.ts}</span></div>`
+  ).join('');
+}
+
+// Location pickers
+$('loc').addEventListener('change', () => {
+  if($('loc').value !== ACHN) $('site').value = '';
+  showErr('loc', ''); showErr('site', ''); render();
+});
+$('site').addEventListener('change', () => { showErr('site', ''); render(); });
+
+let _t;
+function toast(msg, type){
+  const el = $('toast');
+  $('tm').textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(_t);
+  _t = setTimeout(() => el.classList.remove('show'), 4500);
+}
+
+// Wake the server (free hosting sleeps when idle) and recheck when the page comes back
+fetch('/api/health').catch(() => {});
+document.addEventListener('visibilitychange', () => { if(!document.hidden && names().ok && !busy) lookup(); });
+// Browsers may restore typed names after reopening a tab: check them right away
+render();
+setTimeout(() => { if(names().ok && st.kind === 'idle'){ $('ln').value = properCase($('ln').value); $('fn').value = properCase($('fn').value); lookup(); } else render(); }, 300);
+</script>
+</body>
+</html>
